@@ -4,7 +4,7 @@ An Express server that sends consented sign-up events and identities to Bivrotha
 
 ## What it shows
 
-1. **Consent first.** The Node SDK has no consent gate, so `POST /signup` sends nothing unless the request says `"consent": "granted"`.
+1. **Consent first.** The Node SDK is fail-closed: `POST /signup` builds a per-visitor client with `withConsent`, so nothing is sent unless the request says `"consent": "granted"`.
 2. **Track.** `signed_up` for the account.
 3. **Identify.** The account plus its email; the edge tokenises the email, it is never hashed client-side.
 
