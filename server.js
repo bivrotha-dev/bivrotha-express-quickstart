@@ -2,7 +2,7 @@ import { Bivrotha } from "@bivrotha/node";
 import express from "express";
 
 const bivrotha = new Bivrotha({
-  baseUrl: process.env.BIVROTHA_BASE_URL ?? "https://edge.bivrotha.net",
+  baseUrl: process.env.BIVROTHA_BASE_URL ?? "https://edge.bivrotha.com",
   propertyId: process.env.BIVROTHA_PROPERTY_ID,
   apiKey: process.env.BIVROTHA_API_KEY ?? "",
 });

@@ -29,9 +29,9 @@ curl -X POST localhost:3000/signup -H 'content-type: application/json' \
 
 | Variable | Meaning |
 | --- | --- |
-| `BIVROTHA_BASE_URL` | Edge URL, default `https://edge.bivrotha.net` |
+| `BIVROTHA_BASE_URL` | Edge URL, default `https://edge.bivrotha.com` |
 | `BIVROTHA_PROPERTY_ID` | Property id |
 | `BIVROTHA_API_KEY` | Property secret (keep private) |
 | `PORT` | Listen port, default 3000 |
 
-Needs Node 22+. The SDK is not on npm yet, so `package.json` installs it from GitHub (`github:bivrotha/bivrotha-node`). Switch to `"@bivrotha/node": "^0.1.0"` once published.
+Needs Node 22+.
