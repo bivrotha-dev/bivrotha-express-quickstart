@@ -1,0 +1,18 @@
+name: ci
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund
+      - run: npm run check
+      - name: smoke (no consent -> nothing sent)
+        run: |
+          BIVROTHA_API_KEY=test node server.js & sleep 2
+          curl -sf -X POST localhost:3000/signup -H 'content-type: application/json' -d '{"accountId":"u1"}' | tee /dev/stderr | grep -q '"sent":false'

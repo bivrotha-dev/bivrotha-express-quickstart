@@ -11,5 +11,7 @@
     "@bivrotha/node": "^0.1.0",
     "express": "^5.1.0"
   },
-  "engines": { "node": ">=22" }
+  "engines": {
+    "node": ">=22"
+  }
 }
