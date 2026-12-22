@@ -1,0 +1,52 @@
+name: ci
+on:
+  push: { branches: [main, "ci/**"] }
+  pull_request:
+  schedule: [{ cron: "0 6 * * 1" }]
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund
+      - run: npm run check
+      - name: smoke (no consent -> nothing sent)
+        run: |
+          BIVROTHA_API_KEY=test node server.js & sleep 2
+          curl -sf -X POST localhost:3000/signup -H 'content-type: application/json' -d '{"accountId":"u1"}' | tee /dev/stderr | grep -q '"sent":false'
+  # The server, running, against the sandbox property: a consenting request's event must reach the edge as a
+  # test event. Skipped (not failed) when the secrets are absent.
+  sandbox:
+    runs-on: ubuntu-latest
+    env:
+      BIVROTHA_SANDBOX_PROPERTY: ${{ secrets.BIVROTHA_SANDBOX_PROPERTY }}
+      BIVROTHA_SANDBOX_SECRET: ${{ secrets.BIVROTHA_SANDBOX_SECRET }}
+      BIVROTHA_SANDBOX_PUBLIC_KEY: ${{ secrets.BIVROTHA_SANDBOX_PUBLIC_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund
+      - name: sandbox (event status test)
+        run: |
+          [ -n "$BIVROTHA_SANDBOX_SECRET" ] || { echo "no sandbox secrets (a fork, or none set): skipped"; exit 0; }
+          export BIVROTHA_API_KEY=$BIVROTHA_SANDBOX_SECRET BIVROTHA_PROPERTY_ID=$BIVROTHA_SANDBOX_PROPERTY BIVROTHA_TEST=1
+          node server.js &
+          pid=$!
+          sleep 3
+          id=$(node -p 'crypto.randomUUID()')
+          curl -sf -X POST localhost:3000/signup -H 'content-type: application/json' -H 'cookie: bvr_consent=analytics' \
+            -d "{\"accountId\":\"ci_user\",\"eventId\":\"$id\"}" | tee /dev/stderr | grep -q '"sent":true'
+          echo "$id" > .sandbox-ids
+          kill -TERM $pid; wait $pid || true   # SIGTERM sends the queue
+          node .github/sandbox-check.mjs verify
+  package-links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node .github/check-links.mjs --package .
