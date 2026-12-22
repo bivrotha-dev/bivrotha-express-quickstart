@@ -1,5 +1,6 @@
 // region: setup
 import { Bivrotha, BivrothaError, verifyWebhook } from "@bivrotha/node";
+import { fromContext } from "@bivrotha/node/context";
 import { express as bivrotha } from "@bivrotha/node/middleware";
 import express from "express";
 
@@ -11,6 +12,13 @@ const app = express();
 // the anonymous id (bvr_aid), and the visitor's IP and user agent. request.bivrotha is the client bound to them.
 app.use(bivrotha(bv));
 // endregion: setup
+
+// region: context
+// Anywhere below a handler, with no client passed down: the request's subject, consent and IP.
+// (expressContext does what `express()` above does, for code that cannot take `req`.)
+// app.use(expressContext(bv)); // from "@bivrotha/node/context"
+export const trackHere = (name, props) => fromContext()?.track(name, props);
+// endregion: context
 
 // region: signup
 app.post("/signup", express.json(), async (req, res) => {
